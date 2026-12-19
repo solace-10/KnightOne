@@ -15,23 +15,22 @@ the game's call sites.
 
 ## Build Commands
 
-### First-time setup (per worktree — do this automatically before the first build)
+### First-time setup
 
-We develop in git worktrees under `~/.herdr/worktrees/KnightOne/<branch>`. A fresh worktree is
-missing gitignored build prerequisites that are NOT carried across from `main`.
-**Before the first build in a worktree, run `./scripts/worktree-setup.sh` without asking.**
-It is idempotent (creates only what's absent, borrowing from the canonical checkout at
-`~/dev/KnightOne`, overridable via `KNIGHTONE_MAIN_CHECKOUT`) and safe to re-run. It handles:
+Native builds need none: `./build.sh linux debug` works in a fresh checkout. The first configure
+downloads the dependencies into the gitignored `pandora/ext/` (several GB, mostly Dawn). Don't symlink
+`pandora/ext/` to another checkout: configuring a new build directory deletes and re-clones what is
+in it.
 
-1. **`pandora/ext/`** (emsdk + FetchContent deps, ~4 GB, gitignored, not part of the subtree) —
-   symlinked to the canonical checkout's populated `ext/`. It is therefore *shared*, so a
-   dependency bump in either tree is seen by both. Without it, configuring fails with
-   `Could not find toolchain file: ".../Emscripten.cmake"`. If the canonical checkout has none,
-   run `pandora/scripts/setup_emscripten.sh` (CMake's FetchContent populates the rest).
-2. **`.env`** at the repo root (holds `FORGE_AUTH_KEY_SECRET` for `forge upload`, gitignored) —
-   copied from the canonical checkout.
+Before the first web build in a checkout, run `./scripts/worktree-setup.sh` without asking. It copies
+what's missing from `~/dev/KnightOne` (overridable via `KNIGHTONE_MAIN_CHECKOUT`), never
+modifies that checkout, and is safe to re-run. It handles:
 
-After this, `./build.sh <linux|windows|web> <debug|release>` works.
+1. **`pandora/ext/emsdk/`**: the Emscripten toolchain. Without it, configuring a web build fails with
+   `Could not find toolchain file: ".../Emscripten.cmake"`. If `~/dev/KnightOne` has none, run
+   `pandora/scripts/setup_emscripten.sh`.
+2. **`.env`** at the repo root, which holds `FORGE_AUTH_KEY_SECRET` for `forge upload`. Never commit
+   it or print its contents.
 
 ### Pandora changes (git subtree)
 
